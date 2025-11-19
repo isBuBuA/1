@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI模型平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+            color: #00ffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 背景网格效果 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: -1;
+        }
+
+        /* 网格动画 */
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 50px 50px;
+            }
+        }
+
+        /* 发光球体效果 */
+        body::after {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            z-index: -1;
+        }
+
+        /* 粒子容器 */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* Canvas样式 */
+        #particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(10, 14, 39, 0) 0%, rgba(10, 14, 39, 0.8) 70%, rgba(10, 14, 39, 1) 100%);
+            z-index: -1;
+        }
+
+        /* 扫描线效果 */
+        #particleCanvas::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 故障艺术效果 */
+        @keyframes glitch {
+            0%, 90%, 100% {
+                transform: translate(0);
+            }
+            91% {
+                transform: translate(-2px, 2px);
+            }
+            92% {
+                transform: translate(2px, -2px);
+            }
+            93% {
+                transform: translate(-2px, -2px);
+            }
+            94% {
+                transform: translate(2px, 2px);
+            }
+            95% {
+                transform: translate(-1px, 1px);
+            }
+        }
+
+        /* 发光球体装饰 */
+        .glow-orbs {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(50px);
+            animation: orbFloat 15s ease-in-out infinite;
+        }
+
+        .glow-orb:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.3) 0%, transparent 70%);
+            top: 10%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        .glow-orb:nth-child(2) {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(0, 255, 127, 0.3) 0%, transparent 70%);
+            bottom: 15%;
+            left: 5%;
+            animation-delay: 5s;
+        }
+
+        .glow-orb:nth-child(3) {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.3) 0%, transparent 70%);
+            top: 40%;
+            left: 30%;
+            animation-delay: 2s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.6;
+            }
+            33% {
+                transform: translate(20px, -20px) scale(1.1);
+                opacity: 0.8;
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+                opacity: 0.4;
+            }
+        }
+
+        /* 网格动画增强 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+            animation: gridMove 20s linear infinite;
+            z-index: -3;
+        }
+
+        /* 品牌标题 */
+        .brand-title {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #00bfff, #00ff9d, #7b68ee, #ff69b4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 191, 255, 0.6);
+            animation: titleGlow 3s ease-in-out infinite alternate, colorShift 8s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .brand-title:hover {
+            transform: scale(1.05) translateY(-5px);
+            text-shadow: 0 0 50px rgba(0, 191, 255, 0.8), 0 0 100px rgba(255, 105, 180, 0.5);
+            filter: drop-shadow(0 0 40px rgba(0, 191, 255, 0.8)) brightness(1.3);
+        }
+
+        .brand-title:active {
+            transform: scale(0.98);
+            filter: drop-shadow(0 0 20px rgba(0, 191, 255, 1)) brightness(1.1);
+        }
+
+        @keyframes titleGlow {
+            0% {
+                filter: drop-shadow(0 0 20px rgba(0, 191, 255, 0.5)) brightness(1);
+            }
+            100% {
+                filter: drop-shadow(0 0 30px rgba(0, 191, 255, 0.8)) brightness(1.2);
+            }
+        }
+
+        @keyframes colorShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 主容器 */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 卡片容器 */
+        .cards-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            width: 100%;
+        }
+
+        /* 模型卡片 */
+        .model-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 45px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .model-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.7s ease;
+            pointer-events: none;
+        }
+
+        .model-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s ease;
+            pointer-events: none;
+        }
+
+        .model-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(0, 255, 255, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 255, 255, 0.6);
+            animation: glitch 5s infinite;
+        }
+
+        .model-card:hover::before {
+            left: 100%;
+        }
+
+        .model-card:hover::after {
+            transform: scale(1);
+        }
+
+        @keyframes lineMove {
+            0%, 100% {
+                transform: translateX(-100%);
+            }
+            50% {
+                transform: translateX(100%);
+            }
+        }
+
+        /* 卡片图标 */
+        .card-icon {
+            font-size: 4.5rem;
+            margin-bottom: 25px;
+            text-shadow: 0 0 20px currentColor;
+            animation: pulse 2s ease-in-out infinite;
+            transition: all 0.4s ease;
+            filter: drop-shadow(0 0 15px currentColor);
+        }
+
+        .model-card:hover .card-icon {
+            transform: scale(1.15) rotate(5deg);
+            filter: drop-shadow(0 0 25px currentColor);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            margin-top: 25px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 按钮通用发光效果 */
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 20px currentColor;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* 农业大模型按钮 */
+        .btn-agriculture {
+            background: linear-gradient(135deg, rgba(0, 255, 127, 0.2), rgba(0, 200, 100, 0.2));
+            color: #00ff80;
+            border-color: #00ff80;
+            box-shadow: 0 0 15px rgba(0, 255, 127, 0.4);
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-agriculture:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 127, 0.4), rgba(0, 200, 100, 0.4));
+            box-shadow: 0 0 25px rgba(0, 255, 127, 0.6), 0 0 40px rgba(0, 255, 127, 0.3);
+            transform: translateY(-3px);
+        }
+
+        /* 农业卡片 */
+        .agriculture-card {
+            color: #00ff80;
+        }
+
+        .agriculture-card::before {
+            background: linear-gradient(90deg, transparent, #00ff80, transparent);
+        }
+
+        /* 医疗大模型按钮 */
+        .btn-medical {
+            background: linear-gradient(135deg, rgba(255, 100, 100, 0.2), rgba(200, 80, 80, 0.2));
+            color: #ff6666;
+            border-color: #ff6666;
+            box-shadow: 0 0 15px rgba(255, 100, 100, 0.4);
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-medical:hover {
+            background: linear-gradient(135deg, rgba(255, 100, 100, 0.4), rgba(200, 80, 80, 0.4));
+            box-shadow: 0 0 25px rgba(255, 100, 100, 0.6), 0 0 40px rgba(255, 100, 100, 0.3);
+            transform: translateY(-3px);
+        }
+
+        /* 医疗卡片 */
+        .medical-card {
+            color: #ff6666;
+        }
+
+        .medical-card::before {
+            background: linear-gradient(90deg, transparent, #ff6666, transparent);
+        }
+
+        /* 主题切换按钮 */
+    .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid rgba(0, 191, 255, 0.5);
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+    }
+
+    .theme-toggle:hover {
+        transform: scale(1.1);
+        border-color: rgba(0, 191, 255, 0.8);
+        box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+    }
+
+    .light-bulb {
+        position: relative;
+        width: 30px;
+        height: 40px;
+    }
+
+    .bulb-body {
+        width: 30px;
+        height: 30px;
+        background: linear-gradient(135deg, #ffffcc, #ffff99);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        position: relative;
+        box-shadow: 0 0 15px rgba(255, 255, 100, 0.7);
+        transition: all 0.3s ease;
+    }
+
+    .bulb-top {
+        width: 10px;
+        height: 10px;
+        background: #333;
+        position: absolute;
+        top: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 50% 50% 0 0;
+    }
+
+    .bulb-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px;
+        height: 60px;
+        background: radial-gradient(circle, rgba(255, 255, 100, 0.3) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: bulbPulse 2s ease-in-out infinite;
+        transition: all 0.3s ease;
+    }
+
+    @keyframes bulbPulse {
+        0%, 100% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 0.5;
+        }
+        50% {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 0.8;
+        }
+    }
+
+    /* 深色主题 - 默认 */
+    body.dark-theme {
+        background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%);
+        color: #00ffff;
+    }
+
+    /* 浅色主题 */
+    body.light-theme {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 50%, #f5f7fa 100%);
+        color: #2c3e50;
+    }
+
+    /* 背景网格适配 */
+    body.light-theme::before {
+        background-image: 
+            linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+    }
+
+    /* 发光球体适配 */
+    body.light-theme::after {
+        background: radial-gradient(circle, rgba(52, 152, 219, 0.2) 0%, transparent 70%);
+    }
+
+    /* Canvas适配 */
+    body.light-theme #particleCanvas {
+        background: radial-gradient(ellipse at center, rgba(245, 247, 250, 0) 0%, rgba(245, 247, 250, 0.8) 70%, rgba(245, 247, 250, 1) 100%);
+    }
+
+    /* 模型卡片适配 */
+    body.light-theme .model-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(240, 240, 240, 0.95));
+        border-color: rgba(0, 0, 0, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    body.light-theme .model-card:hover {
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 30px rgba(52, 152, 219, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.05);
+        border-color: rgba(52, 152, 219, 0.4);
+    }
+
+    body.light-theme .model-card::before {
+        background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.3), transparent);
+    }
+
+    /* 睿朴智算标题适配 */
+    body.light-theme .brand-title {
+        background: linear-gradient(135deg, #3498db, #2ecc71, #9b59b6, #e74c3c);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 0 0 30px rgba(52, 152, 219, 0.6);
+        animation: titleGlowLight 3s ease-in-out infinite alternate, colorShift 8s ease-in-out infinite;
+    }
+
+    @keyframes titleGlowLight {
+        0% {
+            filter: drop-shadow(0 0 20px rgba(52, 152, 219, 0.5)) brightness(1);
+        }
+        100% {
+            filter: drop-shadow(0 0 30px rgba(52, 152, 219, 0.8)) brightness(1.2);
+        }
+    }
+
+    /* 卡片图标适配 */
+    body.light-theme .card-icon {
+        text-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+        filter: drop-shadow(0 0 15px rgba(52, 152, 219, 0.3));
+    }
+
+    body.light-theme .model-card:hover .card-icon {
+        filter: drop-shadow(0 0 25px rgba(52, 152, 219, 0.5));
+    }
+
+    /* 按钮适配 */
+    body.light-theme .btn {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(240, 240, 240, 0.2));
+        color: #3498db;
+        border-color: #3498db;
+        box-shadow: 0 0 15px rgba(52, 152, 219, 0.2);
+    }
+
+    body.light-theme .btn:hover {
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(52, 152, 219, 0.2));
+        box-shadow: 0 0 25px rgba(52, 152, 219, 0.4), 0 0 40px rgba(52, 152, 219, 0.2);
+        border-color: rgba(52, 152, 219, 0.8);
+    }
+
+    body.light-theme .btn::before {
+        background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.4), transparent);
+    }
+
+    body.light-theme .btn::after {
+        background: radial-gradient(circle, rgba(52, 152, 219, 0.3) 0%, transparent 70%);
+    }
+
+    /* 农业大模型按钮适配 */
+    body.light-theme .btn-agriculture {
+        background: linear-gradient(135deg, rgba(46, 204, 113, 0.1), rgba(39, 174, 96, 0.1));
+        color: #27ae60;
+        border-color: #27ae60;
+        box-shadow: 0 0 15px rgba(46, 204, 113, 0.2);
+    }
+
+    body.light-theme .btn-agriculture:hover {
+        background: linear-gradient(135deg, rgba(46, 204, 113, 0.2), rgba(39, 174, 96, 0.2));
+        box-shadow: 0 0 25px rgba(46, 204, 113, 0.4), 0 0 40px rgba(46, 204, 113, 0.2);
+        border-color: rgba(39, 174, 96, 0.8);
+    }
+
+    body.light-theme .agriculture-card::before {
+        background: linear-gradient(90deg, transparent, rgba(46, 204, 113, 0.3), transparent);
+    }
+
+    /* 医疗大模型按钮适配 */
+    body.light-theme .btn-medical {
+        background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(192, 57, 43, 0.1));
+        color: #c0392b;
+        border-color: #c0392b;
+        box-shadow: 0 0 15px rgba(231, 76, 60, 0.2);
+    }
+
+    body.light-theme .btn-medical:hover {
+        background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(192, 57, 43, 0.2));
+        box-shadow: 0 0 25px rgba(231, 76, 60, 0.4), 0 0 40px rgba(231, 76, 60, 0.2);
+        border-color: rgba(192, 57, 43, 0.8);
+    }
+
+    body.light-theme .medical-card::before {
+        background: linear-gradient(90deg, transparent, rgba(231, 76, 60, 0.3), transparent);
+    }
+
+    /* 主题切换按钮适配 */
+    body.light-theme .theme-toggle {
+        background: rgba(0, 0, 0, 0.1);
+        border-color: rgba(52, 152, 219, 0.5);
+    }
+
+    body.light-theme .theme-toggle:hover {
+        border-color: rgba(52, 152, 219, 0.8);
+        box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+    }
+
+    body.light-theme .light-bulb .bulb-body {
+        background: linear-gradient(135deg, #2c3e50, #34495e);
+        box-shadow: 0 0 15px rgba(44, 62, 80, 0.7);
+    }
+
+    body.light-theme .light-bulb .bulb-glow {
+        background: radial-gradient(circle, rgba(44, 62, 80, 0.3) 0%, transparent 70%);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px;
+            }
+            
+            .model-card {
+                padding: 30px 20px;
+            }
+            
+            .card-icon {
+                font-size: 3rem;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- 主题切换按钮 -->
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+        <div class="light-bulb">
+            <div class="bulb-body"></div>
+            <div class="bulb-top"></div>
+            <div class="bulb-glow"></div>
+        </div>
+    </button>
+    
+    <div class="container">
+        <!-- 品牌标题 -->
+        <h1 class="brand-title">睿朴智算</h1>
+        
+        <!-- 卡片容器 -->
+        <div class="cards-container">
+            <!-- 农业大模型卡片 -->
+            <div class="model-card agriculture-card">
+                <div class="card-icon">🌾</div>
+                <a href="https://www.tgkwai.com/app" class="btn btn-agriculture" target="_blank">农业大模型</a>
+            </div>
+            
+            <!-- 医疗大模型卡片 -->
+            <div class="model-card medical-card">
+                <div class="card-icon">🏥</div>
+                <a href="https://agent.xfyun.cn/chat?sharekey=61318471b2314aedd899dc874a92dc4d&botId=2060714" class="btn btn-medical" target="_blank">医疗大模型</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="glow-orbs">
+        <div class="glow-orb"></div>
+        <div class="glow-orb"></div>
+        <div class="glow-orb"></div>
+    </div>
+    <canvas id="particleCanvas"></canvas>
+
+    <script>
+        // 科技感动态粒子系统
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置canvas大小
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 粒子系统配置
+            const particleConfig = {
+                particleCount: 200,
+                particleSize: 2,
+                connectionDistance: 120,
+                mouseRadius: 250,
+                particleSpeed: 0.8
+            };
+            
+            // 创建粒子数组
+            const particles = [];
+            
+            // 粒子类
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 3 + 1;
+                    this.speedX = (Math.random() - 0.5) * particleConfig.particleSpeed;
+                    this.speedY = (Math.random() - 0.5) * particleConfig.particleSpeed;
+                    this.color = this.getRandomColor();
+                    this.opacity = Math.random() * 0.8 + 0.2;
+                }
+                
+                getRandomColor() {
+                    const colors = [
+                        '#00ffff', // 青色
+                        '#00ff80', // 绿色
+                        '#8a2be2', // 紫色
+                        '#ff00ff', // 粉色
+                        '#ffff00'  // 黄色
+                    ];
+                    return colors[Math.floor(Math.random() * colors.length)];
+                }
+                
+                update() {
+                    // 更新位置
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    
+                    // 添加轻微的随机波动
+                    this.x += (Math.random() - 0.5) * 0.5;
+                    this.y += (Math.random() - 0.5) * 0.5;
+                    
+                    // 边界检测
+                    if (this.x < 0) this.x = canvas.width;
+                    if (this.x > canvas.width) this.x = 0;
+                    if (this.y < 0) this.y = canvas.height;
+                    if (this.y > canvas.height) this.y = 0;
+                    
+                    // 鼠标交互增强
+                    if (mouse.x && mouse.y) {
+                        const dx = this.x - mouse.x;
+                        const dy = this.y - mouse.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < particleConfig.mouseRadius) {
+                            const angle = Math.atan2(dy, dx);
+                            const force = (particleConfig.mouseRadius - distance) / particleConfig.mouseRadius;
+                            const pushForce = force * 3;
+                            
+                            this.x += Math.cos(angle) * pushForce;
+                            this.y += Math.sin(angle) * pushForce;
+                            this.opacity = 1;
+                            this.size += force * 0.5;
+                            this.size = Math.min(this.size, 8);
+                        } else {
+                            this.opacity = Math.max(this.opacity - 0.01, 0.2);
+                            this.size = Math.max(this.size - 0.1, Math.random() * 3 + 1);
+                        }
+                    }
+                }
+                
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.opacity;
+                    
+                    // 绘制粒子核心
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 增强的发光效果
+                    const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 3);
+                    gradient.addColorStop(0, this.color);
+                    gradient.addColorStop(0.5, this.color + '80');
+                    gradient.addColorStop(1, 'transparent');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 添加脉冲效果
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 1;
+                    ctx.globalAlpha = this.opacity * 0.5;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    
+                    ctx.restore();
+                }
+            }
+            
+            // 初始化粒子
+            function initParticles() {
+                particles.length = 0;
+                for (let i = 0; i < particleConfig.particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+            
+            // 鼠标位置
+            const mouse = {
+                x: null,
+                y: null
+            };
+            
+            // 鼠标移动事件
+            document.addEventListener('mousemove', function(e) {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+            
+            // 鼠标离开事件
+            document.addEventListener('mouseleave', function() {
+                mouse.x = null;
+                mouse.y = null;
+            });
+            
+            // 绘制连接线
+            function drawConnections() {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < particleConfig.connectionDistance) {
+                            const opacity = (1 - distance / particleConfig.connectionDistance) * 0.4;
+                            
+                            // 创建渐变色连接线
+                            const gradient = ctx.createLinearGradient(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+                            gradient.addColorStop(0, particles[i].color);
+                            gradient.addColorStop(1, particles[j].color);
+                            
+                            ctx.save();
+                            ctx.globalAlpha = opacity;
+                            ctx.strokeStyle = gradient;
+                            ctx.lineWidth = 0.8;
+                            
+                            // 绘制主线条
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                            
+                            // 绘制光晕效果
+                            ctx.lineWidth = 2;
+                            ctx.globalAlpha = opacity * 0.3;
+                            ctx.stroke();
+                            
+                            ctx.restore();
+                        }
+                    }
+                }
+            }
+            
+            // 动画循环
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // 更新和绘制粒子
+                particles.forEach(particle => {
+                    particle.update();
+                    particle.draw();
+                });
+                
+                // 绘制连接线
+                drawConnections();
+                
+                requestAnimationFrame(animate);
+            }
+            
+            // 初始化并启动动画
+            initParticles();
+            animate();
+        
+            // 主题切换功能
+            const themeToggle = document.getElementById('themeToggle');
+            const body = document.body;
+            
+            // 检查本地存储中的主题偏好
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                body.classList.add(savedTheme);
+            } else {
+                // 默认使用深色主题
+                body.classList.add('dark-theme');
+            }
+            
+            // 主题切换事件
+            themeToggle.addEventListener('click', function() {
+                if (body.classList.contains('dark-theme')) {
+                    body.classList.remove('dark-theme');
+                    body.classList.add('light-theme');
+                    localStorage.setItem('theme', 'light-theme');
+                } else {
+                    body.classList.remove('light-theme');
+                    body.classList.add('dark-theme');
+                    localStorage.setItem('theme', 'dark-theme');
+                }
+            });
+              
+            // 卡片交互增强
+            const cards = document.querySelectorAll('.model-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = (y - centerY) / 15;
+                    const rotateY = (centerX - x) / 15;
+                    
+                    this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+                    
+                    // 添加光标跟踪光效
+                    const light = this.querySelector('.card-light');
+                    if (!light) {
+                        const newLight = document.createElement('div');
+                        newLight.className = 'card-light';
+                        newLight.style.cssText = `
+                            position: absolute;
+                            width: 100px;
+                            height: 100px;
+                            background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent);
+                            border-radius: 50%;
+                            pointer-events: none;
+                            transform: translate(-50%, -50%);
+                            z-index: 1;
+                        `;
+                        this.appendChild(newLight);
+                    } else {
+                        light.style.left = x + 'px';
+                        light.style.top = y + 'px';
+                    }
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+                    
+                    // 移除光标跟踪光效
+                    const light = this.querySelector('.card-light');
+                    if (light) {
+                        light.remove();
+                    }
+                });
+            });
+            
+            // 添加页面加载动画
+            window.addEventListener('load', function() {
+                document.body.style.opacity = '0';
+                document.body.style.transition = 'opacity 1s ease';
+                setTimeout(() => {
+                    document.body.style.opacity = '1';
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
